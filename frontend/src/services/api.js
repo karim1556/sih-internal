@@ -158,3 +158,68 @@ export async function sendGroqChat(query) {
   });
 }
 
+// ── National Simulation Engine Endpoints ──
+
+export async function fetchNationalState() {
+  return apiCall('/api/national/state');
+}
+
+export async function startNationalSim() {
+  return apiCall('/api/national/start', { method: 'POST' });
+}
+
+export async function pauseNationalSim() {
+  return apiCall('/api/national/pause', { method: 'POST' });
+}
+
+export async function resetNationalSim() {
+  return apiCall('/api/national/reset', { method: 'POST' });
+}
+
+export async function stepNationalSim(ticks = 1) {
+  return apiCall('/api/national/tick', {
+    method: 'POST',
+    body: JSON.stringify({ ticks }),
+  });
+}
+
+export async function injectNationalDisruption(disruptionType, targetId = null) {
+  return apiCall('/api/national/disrupt', {
+    method: 'POST',
+    body: JSON.stringify({ disruption_type: disruptionType, target_id: targetId }),
+  });
+}
+
+export async function applyNationalRecoveryPlan(planId) {
+  return apiCall('/api/national/apply-plan', {
+    method: 'POST',
+    body: JSON.stringify({ plan_id: planId }),
+  });
+}
+
+export async function runNationalWhatIf(doubleTrackSections = [], addPlatforms = []) {
+  return apiCall('/api/national/what-if', {
+    method: 'POST',
+    body: JSON.stringify({
+      double_track_sections: doubleTrackSections,
+      add_platforms: addPlatforms,
+    }),
+  });
+}
+
+export function createNationalSocket(onMessage) {
+  const wsUrl = API_BASE.replace('http', 'ws') + '/api/national/ws';
+  const ws = new WebSocket(wsUrl);
+
+  ws.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data);
+      onMessage(data);
+    } catch (e) {
+      console.error('[NATIONAL WS] Parse error:', e);
+    }
+  };
+
+  return ws;
+}
+
