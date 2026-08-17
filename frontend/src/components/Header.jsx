@@ -11,6 +11,8 @@ export default function Header({
   onOptimize, 
   onOpenAudit, 
   onOpenSystem,
+  onOpenStationMaster,
+  onOpenNtes,
   isOptimizing,
   rlInferenceMs
 }) {
@@ -42,7 +44,7 @@ export default function Header({
               RAIL-OPT <span className="text-cyan-400 font-extrabold glow-cyan">AI</span>
             </h1>
             <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
-              <Award className="w-3 h-3" /> SIH 2024 Ministry of Railways
+              <Award className="w-3 h-3" /> SIH Ministry of Railways
             </span>
           </div>
           <p className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
@@ -94,6 +96,30 @@ export default function Header({
           <span>{isOptimizing ? 'Optimizing Section...' : 'Run Deep RL Agent'}</span>
         </button>
 
+        {/* Station Master Terminal Trigger Button */}
+        {onOpenStationMaster && (
+          <button
+            onClick={onOpenStationMaster}
+            className="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md"
+            title="Station Master Operations Terminal"
+          >
+            <Radio className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+            <span>Station Master Desk</span>
+          </button>
+        )}
+
+        {/* Passenger NTES Display Trigger Button */}
+        {onOpenNtes && (
+          <button
+            onClick={onOpenNtes}
+            className="px-3 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md"
+            title="Passenger NTES Station Display"
+          >
+            <Network className="w-3.5 h-3.5 text-cyan-400" />
+            <span>NTES Display Board</span>
+          </button>
+        )}
+
         <button
           onClick={onReset}
           className="btn-secondary text-xs"
@@ -132,3 +158,4 @@ export default function Header({
     </header>
   );
 }
+

@@ -40,6 +40,14 @@ export async function stepSim(actions = null) {
   });
 }
 
+export async function playSim() {
+  return apiCall('/api/simulation/play', { method: 'POST' });
+}
+
+export async function pauseSim() {
+  return apiCall('/api/simulation/pause', { method: 'POST' });
+}
+
 // ── Disruption ──
 
 export async function injectDisruption(disruptionType, trainId = null) {

@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Activity, LayoutDashboard, Zap, BarChart3, ScrollText, GitCompare, Train, Wrench, Globe } from 'lucide-react';
+import { Activity, LayoutDashboard, Zap, BarChart3, ScrollText, GitCompare, Train, Wrench, Globe, Radio, Monitor, UserCheck } from 'lucide-react';
 import ScenarioCompareModal from './ScenarioCompareModal';
 import TrainLineupManager from './TrainLineupManager';
 import MaintenanceBlockModal from './MaintenanceBlockModal';
+import { useAuth } from '../context/AuthContext';
 
 const NAV_LINKS = [
-  { href: '/dashboard',  label: 'Control Room', icon: LayoutDashboard },
-  { href: '/simulator',  label: 'War Room',     icon: Zap },
-  { href: '/national',   label: 'National Grid (L1-L5)', icon: Globe },
-  { href: '/analytics',  label: 'Analytics',    icon: BarChart3 },
-  { href: '/audit',      label: 'Audit Log',    icon: ScrollText },
+  { href: '/dashboard',      label: 'Control Room', icon: LayoutDashboard },
+  { href: '/station-master', label: 'Station Master', icon: Radio },
+  { href: '/passenger',      label: 'Passenger NTES', icon: Monitor },
+  { href: '/national',       label: 'National Grid', icon: Globe },
+  { href: '/login',          label: 'Auth Login',   icon: UserCheck },
 ];
 
 function LiveClock() {
@@ -36,6 +37,7 @@ function LiveClock() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isWttOpen, setIsWttOpen] = useState(false);
   const [isBlockOpen, setIsBlockOpen] = useState(false);
@@ -110,6 +112,18 @@ export default function Navbar() {
             </button>
 
             <LiveClock />
+
+            {user && (
+              <button
+                onClick={() => {
+                  logout();
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 hover:text-rose-800 border border-rose-200 ml-2 transition"
+                title="Logout"
+              >
+                Logout
+              </button>
+            )}
           </div>
         </div>
       </nav>

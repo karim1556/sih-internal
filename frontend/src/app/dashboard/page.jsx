@@ -2,16 +2,22 @@
 
 import dynamic from 'next/dynamic';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar';
 import KpiHeaderCards from '../../components/KpiHeaderCards';
 import MareyDiagram from '../../components/MareyDiagram';
 import RlPolicyExplainer from '../../components/RlPolicyExplainer';
 import TrainDetailPanel from '../../components/TrainDetailPanel';
-import { fetchState, runOptimize, resetSim, controllerOverride, stepSim } from '../../services/api';
+import { fetchState, runOptimize, resetSim, controllerOverride, playSim, pauseSim, createTelemetrySocket } from '../../services/api';
 import { RefreshCw, Cpu, AlertTriangle, Navigation, Train, Clock, Shield, Play, Pause, FastForward } from 'lucide-react';
 
 import TopOperatorAdvisoryBar from '../../components/TopOperatorAdvisoryBar';
 import GroqChatDrawer from '../../components/GroqChatDrawer';
+import StationMasterTerminalModal from '../../components/StationMasterTerminalModal';
+import PassengerNtesModal from '../../components/PassengerNtesModal';
+import StationAssignmentModal from '../../components/StationAssignmentModal';
+import { Radio, Monitor, UserCheck } from 'lucide-react';
 const Railway3DScene = dynamic(() => import('../../components/Railway3DScene'), { ssr: false });
 
 const STATUS_MAP = {
@@ -85,6 +91,8 @@ const DEFAULT_DEMO_STATE = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [state, setState] = useState(DEFAULT_DEMO_STATE);
   const [optimizeResult, setOptimizeResult] = useState(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
@@ -92,7 +100,16 @@ export default function DashboardPage() {
   const [lastOptTime, setLastOptTime] = useState(null);
   const [error, setError] = useState(null);
   const [selectedTrain, setSelectedTrain] = useState(null);
+  const [isSmModalOpen, setIsSmModalOpen] = useState(false);
+  const [isNtesModalOpen, setIsNtesModalOpen] = useState(false);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const pollRef = useRef(null);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
 
   const loadState = useCallback(async () => {
     try {
@@ -110,72 +127,33 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    // Initial fetch to paint UI immediately
     loadState();
-    pollRef.current = setInterval(loadState, 3000);
-    return () => clearInterval(pollRef.current);
+    
+    // Connect WebSocket for live synchronized telemetry
+    const ws = createTelemetrySocket((telemetry) => {
+      setState(prev => ({
+        ...prev,
+        trains: telemetry.trains,
+        current_time_min: telemetry.current_time_min
+      }));
+      setIsPlaying(telemetry.is_playing || false);
+    });
+
+    return () => {
+      ws.close();
+    };
   }, [loadState]);
 
-  // Auto-step live simulation clock every 1.5 seconds when play is active
-  useEffect(() => {
-    let timer = null;
-    if (isPlaying) {
-      timer = setInterval(async () => {
-        try {
-          const res = await stepSim();
-          if (res && res.trains) {
-            setState(prev => ({
-              ...prev,
-              trains: res.trains,
-              current_time_min: res.current_time_min
-            }));
-          }
-        } catch (e) {
-          // If offline, step demo trains locally
-          setState(prev => {
-            const currentTrains = prev?.trains || DEFAULT_DEMO_STATE.trains;
-            const updatedTrains = currentTrains.map(t => {
-              if (t.held_in_loop || t.status !== 'RUNNING') return t;
-              let newPos = t.position_km + (t.current_speed / 60.0) * 0.5;
-              if (newPos >= 90) newPos = 0;
-              return { ...t, position_km: newPos };
-            });
-            return {
-              ...prev,
-              trains: updatedTrains,
-              current_time_min: (prev?.current_time_min || 520) + 1
-            };
-          });
-        }
-      }, 1500);
-    }
-    return () => clearInterval(timer);
-  }, [isPlaying]);
-
-  const handleStepSim = async () => {
+  const handlePlayToggle = async () => {
     try {
-      const res = await stepSim();
-      if (res && res.trains) {
-        setState(prev => ({
-          ...prev,
-          trains: res.trains,
-          current_time_min: res.current_time_min
-        }));
+      if (isPlaying) {
+        await pauseSim();
+      } else {
+        await playSim();
       }
     } catch (e) {
-      setState(prev => {
-        const currentTrains = prev?.trains || DEFAULT_DEMO_STATE.trains;
-        const updatedTrains = currentTrains.map(t => {
-          if (t.held_in_loop || t.status !== 'RUNNING') return t;
-          let newPos = t.position_km + (t.current_speed / 60.0) * 2;
-          if (newPos >= 90) newPos = 0;
-          return { ...t, position_km: newPos };
-        });
-        return {
-          ...prev,
-          trains: updatedTrains,
-          current_time_min: (prev?.current_time_min || 520) + 2
-        };
-      });
+      console.error("Play/Pause failed", e);
     }
   };
 
@@ -247,7 +225,7 @@ export default function DashboardPage() {
             
             {/* Auto Play / Pause Control */}
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={handlePlayToggle}
               className={`btn-rail text-xs gap-1.5 px-3 py-2 ${
                 isPlaying ? 'bg-amber-500 text-white border-amber-600' : 'btn-rail-secondary'
               }`}
@@ -256,17 +234,38 @@ export default function DashboardPage() {
               {isPlaying ? 'Pause Sim' : 'Live Auto-Play'}
             </button>
 
-            {/* Step 1 Tick Forward */}
-            <button
-              onClick={handleStepSim}
-              className="btn-rail btn-rail-secondary text-xs gap-1.5 px-3 py-2"
-              title="Step simulation forward by 2 minutes"
-            >
-              <FastForward className="w-3.5 h-3.5 text-indigo-600" /> +2m Tick
-            </button>
-
             <button onClick={handleReset} className="btn-rail btn-rail-secondary text-xs gap-1.5 px-3 py-2">
               <RefreshCw className="w-3.5 h-3.5" /> Reset
+            </button>
+
+            {/* Station Master Terminal Modal Trigger */}
+            <button
+              onClick={() => setIsSmModalOpen(true)}
+              className="btn-rail bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 border-amber-300 text-xs gap-1.5 px-3 py-2 font-bold"
+              title="Station Master Operations Terminal"
+            >
+              <Radio className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+              <span>Station Master Desk</span>
+            </button>
+
+            {/* Passenger NTES Display Trigger */}
+            <button
+              onClick={() => setIsNtesModalOpen(true)}
+              className="btn-rail bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 border-cyan-300 text-xs gap-1.5 px-3 py-2 font-bold"
+              title="Passenger NTES Station Display Board"
+            >
+              <Monitor className="w-3.5 h-3.5 text-cyan-600" />
+              <span>NTES Display Board</span>
+            </button>
+
+            {/* Station Master Assignment Manager Trigger */}
+            <button
+              onClick={() => setIsAssignModalOpen(true)}
+              className="btn-rail bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 border-indigo-300 text-xs gap-1.5 px-3 py-2 font-bold"
+              title="Assign Station Masters to Stations"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Assign Station Masters</span>
             </button>
 
             <button
@@ -366,6 +365,21 @@ export default function DashboardPage() {
         </div>
       </div>
       <GroqChatDrawer />
+      <StationMasterTerminalModal
+        isOpen={isSmModalOpen}
+        onClose={() => setIsSmModalOpen(false)}
+        trains={trains}
+        onRefreshState={loadState}
+      />
+      <PassengerNtesModal
+        isOpen={isNtesModalOpen}
+        onClose={() => setIsNtesModalOpen(false)}
+        trains={trains}
+      />
+      <StationAssignmentModal
+        isOpen={isAssignModalOpen}
+        onClose={() => setIsAssignModalOpen(false)}
+      />
     </div>
   );
 }

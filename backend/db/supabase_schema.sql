@@ -50,16 +50,46 @@ CREATE TABLE IF NOT EXISTS public.kpi_metrics (
   headway_safe_pct DOUBLE PRECISION NOT NULL
 );
 
+-- 5. Create user_profiles table (RBAC Authentication)
+CREATE TABLE IF NOT EXISTS public.user_profiles (
+  id TEXT PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'PASSENGER',
+  assigned_station TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Enable Row Level Security (RLS) & Public Policies
 ALTER TABLE public.trains ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.line_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.kpi_metrics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read and write access to trains" ON public.trains;
+DROP POLICY IF EXISTS "Allow public read and write access to line_blocks" ON public.line_blocks;
+DROP POLICY IF EXISTS "Allow public read and write access to audit_logs" ON public.audit_logs;
+DROP POLICY IF EXISTS "Allow public read and write access to kpi_metrics" ON public.kpi_metrics;
+DROP POLICY IF EXISTS "Allow public read and write access to user_profiles" ON public.user_profiles;
 
 CREATE POLICY "Allow public read and write access to trains" ON public.trains FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public read and write access to line_blocks" ON public.line_blocks FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public read and write access to audit_logs" ON public.audit_logs FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public read and write access to kpi_metrics" ON public.kpi_metrics FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write access to user_profiles" ON public.user_profiles FOR ALL USING (true) WITH CHECK (true);
+
+-- Seed Initial User Profiles
+INSERT INTO public.user_profiles (id, email, password, full_name, role, assigned_station)
+VALUES
+  ('usr-001', 'controller@railways.gov.in', 'railmind123', 'Chief Section Controller', 'SECTION_CONTROLLER', NULL),
+  ('usr-002', 'sm.aligarh@railways.gov.in', 'aligarh123', 'SM Aligarh (ALJN)', 'STATION_MASTER', 'ALJN'),
+  ('usr-003', 'sm.tundla@railways.gov.in', 'tundla123', 'SM Tundla (TDL)', 'STATION_MASTER', 'TDL'),
+  ('usr-004', 'sm.kanpur@railways.gov.in', 'kanpur123', 'SM Kanpur Central (CNB)', 'STATION_MASTER', 'CNB'),
+  ('usr-005', 'passenger@gmail.com', 'passenger123', 'Railway Passenger', 'PASSENGER', NULL)
+ON CONFLICT (id) DO NOTHING;
 
 -- Seed Initial Train Fleet
 INSERT INTO public.trains (id, name, type, direction, max_speed, current_speed, priority_weight, position_km, status, delay_min, held_in_loop, current_block)
@@ -74,3 +104,4 @@ ON CONFLICT (id) DO UPDATE SET updated_at = NOW();
 -- Seed Initial Audit Entry
 INSERT INTO public.audit_logs (source, action, details, status)
 VALUES ('SYSTEM', 'SUPABASE_INIT', 'RAILMIND AI Supabase Cloud Database initialized successfully', 'INFO');
+

@@ -105,7 +105,87 @@ The architecture follows a clean separation of concerns, combining a high-perfor
 - **Data Visualization:** HTML5 Canvas API (custom render engine for Marey Diagrams and Track Schematics) + Lucide React icon suite.
 - **HTTP/WS Client:** Native Fetch API + WebSocket client with automatic auto-reconnect.
 
+### 3.3 Use Case & Stakeholder Architecture (FIG. RAIL-OPT USE CASE DIAGRAM)
+
+The system architecture maps directly to the operational workflow of Indian Railways traffic control across 5 primary stakeholder classes, 5 core use case capabilities, and 3 enterprise data integration layers:
+
+```
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│                                   STAKEHOLDERS & ACTORS                                   │
+│  [Passenger/Freight Customer] [Station Master/TTE] [Section Controller]                   │
+│  [Train Maintenance Depot] [Ministry of Railways / Regulatory Body]                      │
+└─────────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                              │ Interacts via Control Room Platform
+                                              ▼
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│                                   RAIL-OPT AI PLATFORM                                    │
+│       "Maximizing Section Capacity & Throughput Using AI-Powered Train Traffic Control"    │
+├─────────────────────────────────────────────┬─────────────────────────────────────────────┤
+│                                             │                                             │
+│       CORE USE CASE CAPABILITIES            │         DATA & SYSTEM INTEGRATIONS          │
+│                                             │                                             │
+│ 1. Register / Authenticate User & Rake     │ 1. Operational Directives RAG Vector DB    │
+│ 2. Rail Corridor Telemetry & Sensor Feed    │    - Embedded Railway Rulebooks & Speeds   │
+│ 3. AI Traffic Optimizer (Transformer-PPO)   │ 2. Contextual Operational Memory (Mem0)    │
+│ 4. Escalation to Controller Intervention    │    - Persistent Audit Logs & KPI History  │
+│ 5. Optimized Dispatch Advice & Trajectories │ 3. Ministry of Railways COA / ICMS APIs   │
+│                                             │    - COA, ICMS, FOIS Enterprise Bridge    │
+└─────────────────────────────────────────────┴─────────────────────────────────────────────┘
+```
+
+#### Detailed Element Mapping Matrix:
+
+| Category | Diagram Node Name | Technical Implementation in Codebase | Role in System |
+|---|---|---|---|
+| **Actor** | **Section Controller (Traffic)** | Primary platform operator using Next.js Dashboard (`src/app/page.jsx`) | Receives real-time AI advisories, approves Groq proposals, and issues manual overrides (`/override`). |
+| **Actor** | **Station Master / TTE** | Interface in `TrainScheduleTable.jsx` & Station Loop Controllers | Executes platform track switching and loop line divert orders issued by the platform. |
+| **Actor** | **Train Maintenance Depot** | `MaintenanceBlockModal.jsx` & `grantLineBlock()` API | Submits maintenance requests to freeze track sections for 30–60 min line blocks (`/grant_block`). |
+| **Actor** | **Ministry of Railways** | `/national` Route & `NationalGridMap.jsx` | Sets WTT timetables, priority weights ($w_i$), safety headway standards ($2.5\text{km}$), and monitors network performance. |
+| **Actor** | **Passenger / Freight** | End-to-end KPI throughput optimizer | Direct beneficiaries of reduced section delays (87.3% delay reduction) and increased punctuality. |
+| **Use Case**| **Register / Authenticate** | `TrainLineupManager.jsx` & `dispatchTrain()` | Registers new train rakes, assigns max speed, priority weight, and seeds database (`trains` table). |
+| **Use Case**| **Real-time Telemetry** | `RailwaySectionEnv` & WebSocket feed (`/ws`) | Streams 200ms telemetry (position, speed, block occupancy, signal aspects) to track visualizers. |
+| **Use Case**| **AI Traffic Optimizer** | `TransformerPPOAgent` (`ppo_agent.py`) | Evaluates spatial train interactions via multi-head cross-attention in $<10\text{ms}$ to output optimal actions. |
+| **Use Case**| **Human Controller Escalation**| `DisruptionOverlay.jsx` & `RlPolicyExplainer.jsx` | Escalates emergency conflicts (loco breakdown, fog) to section controller with red alert popups and override options. |
+| **Use Case**| **Optimized Trajectories** | `MareyDiagram.jsx` & `TopOperatorAdvisoryBar` | Renders time-space trajectory curves and live scrolling advisory tickers for instant decision support. |
+| **Integration**| **RAG Vector Database** | `GroqRailwayAgent` (`groq_assistant.py`) | Vectorized operational directives and signal aspect rulebooks injected into Groq Llama-3 prompt context. |
+| **Integration**| **Operational Memory (Mem0)**| `audit_logs` & `kpi_metrics` tables (`database.py`) | Contextual memory engine recording historical controller actions, AI reasoning, and section KPI trends. |
+| **Integration**| **COA / ICMS / FOIS APIs**| `SystemIntegrationModal.jsx` & `api.js` | Simulated enterprise API bridge interfacing with Control Office Application (COA) and Freight Operations (FOIS). |
+
+### 3.4 Supabase Role-Based Authentication & Multi-Dashboard Architecture
+
+To mirror real Indian Railways operational segregation (1 Section Controller per 90km section, separate Station Masters per station, and public passenger enquiry boards), the system incorporates **Supabase Auth** with Role-Based Access Control (RBAC):
+
+```
+                                    ┌─────────────────────────────┐
+                                    │     UNIFIED LOGIN PAGE      │
+                                    │          (/login)           │
+                                    └──────────────┬──────────────┘
+                                                   │
+                                     Supabase Auth & User Profile Lookup
+                                                   │
+                   ┌───────────────────────────────┼───────────────────────────────┐
+                   ▼                               ▼                               ▼
+    ┌─────────────────────────────┐ ┌─────────────────────────────┐ ┌─────────────────────────────┐
+    │  SECTION CONTROLLER ROUTE   │ │    STATION MASTER ROUTE     │ │       PASSENGER ROUTE       │
+    │         (/dashboard)        │ │      (/station-master)      │ │         (/passenger)        │
+    ├─────────────────────────────┤ ├─────────────────────────────┤ ├─────────────────────────────┤
+    │ - Full 90km Section Control │ │ - Locked to Assigned Station│ │ - Public Station LED Board  │
+    │ - 3D Digital Twin & Marey   │ │   (e.g., ALJN, TDL, GZB)    │ │ - Expected Times & Delays   │
+    │ - PPO DRL Optimization      │ │ - Track Points & Signals    │ │ - Platform Assignments      │
+    │ - SM Station Assignment Desk│ │ - Executes AI Dispatch Orders│ │ - PA Audio Announcements    │
+    └─────────────────────────────┘ └─────────────────────────────┘ └─────────────────────────────┘
+```
+
+#### User Profiles & RBAC Schema (`user_profiles` table):
+- `id` (UUID matching Supabase Auth user ID)
+- `email` (TEXT UNIQUE NOT NULL)
+- `password` (TEXT NOT NULL)
+- `full_name` (TEXT NOT NULL)
+- `role` (ENUM: `'SECTION_CONTROLLER'`, `'STATION_MASTER'`, `'PASSENGER'`)
+- `assigned_station` (TEXT: `'GZB'`, `'ALJN'`, `'TDL'`, `'FZD'`, `'CNB'` or `NULL`)
+
 ---
+
 
 ## 4. Mathematical Formulation & MDP Specification
 

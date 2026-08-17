@@ -1,4 +1,5 @@
-// Reading this as: Awwwards-caliber light-mode editorial & kinetic technology landing page for Ministry of Railways / SIH evaluators, with a high-end agency typography scale, interactive magnetic physics, kinetic text highlights, scroll-driven entrance reveals, fluid glass cards, dynamic signal pulse indicators, interactive digital twin preview, and breathtaking layout orchestration.
+// RailMind AI — Awwwards-Caliber Light Editorial & Tech Platform
+// Ministry of Railways / Smart India Hackathon (SIH 2025)
 // Dial Configuration: DESIGN_VARIANCE = 9 | MOTION_INTENSITY = 8 | VISUAL_DENSITY = 3
 
 'use client';
@@ -6,26 +7,25 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Activity, ArrowRight, Zap, Brain, GitBranch,
-  Shield, Clock, TrendingUp, LayoutDashboard, Cpu,
-  Layers, BarChart3, Globe, Sparkles, CheckCircle2,
-  AlertTriangle, Radio, Navigation, Compass, Play, Server, ChevronRight,
-  Gauge, RefreshCw, Terminal, Eye, Check, Sliders, Maximize2, MoveRight, ArrowUpRight
+  Shield, LayoutDashboard, Cpu,
+  Layers, Globe, CheckCircle2,
+  AlertTriangle, Radio, RefreshCw, Terminal, Check, UserCheck
 } from 'lucide-react';
 
 const Railway3DScene = dynamic(() => import('../components/Railway3DScene'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full min-h-[360px] bg-slate-900 rounded-2xl flex flex-col items-center justify-center border border-slate-800 text-slate-400 font-mono text-xs gap-3">
-      <RefreshCw className="w-5 h-5 animate-spin text-indigo-400" />
-      <span>Initializing 3D Corridor Digital Twin (GZB-CNB 90km)...</span>
+    <div className="w-full h-full min-h-[400px] bg-slate-100 rounded-2xl flex flex-col items-center justify-center border border-slate-200 text-slate-500 font-mono text-xs gap-3">
+      <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
+      <span className="text-slate-700 font-medium">Initializing 3D Corridor Digital Twin (GZB-CNB 90km)...</span>
     </div>
   )
 });
 
-/* ── Counter component with easing ── */
+/* ── Smooth Counter Component with Easing ── */
 function Counter({ target, suffix = '', duration = 2000 }) {
   const [val, setVal] = useState(0);
   const ref = useRef(null);
@@ -67,7 +67,7 @@ const DEMO_TRAINS = [
 const SCENARIOS = [
   {
     id: 'normal',
-    label: 'Normal High-Velocity Wave',
+    label: 'Normal Corridor Wave',
     tag: 'CLEAR LINE',
     desc: 'Optimal precedence sequence. Vande Bharat Express maintaining 152 km/h uninterrupted green signal corridor.',
     icon: CheckCircle2,
@@ -85,7 +85,7 @@ const SCENARIOS = [
   },
   {
     id: 'fog',
-    label: 'Dense Fog Safety Protocol',
+    label: 'Dense Fog Protocol',
     tag: 'SPATIAL HEADWAY',
     desc: 'Visibility reduced to <100m. Speed dynamically restricted to 60 km/h with auto-expanded 4.0km safety headway.',
     icon: Radio,
@@ -161,20 +161,21 @@ export default function LandingPage() {
   return (
     <main className="min-h-screen bg-[#F8FAFC] text-slate-950 relative overflow-hidden font-sans selection:bg-indigo-600 selection:text-white">
 
-      {/* Subtle Awwwards Architectural Grid Lines */}
+      {/* Atmospheric Subtle Grid Overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a08_1px,transparent_1px),linear-gradient(to_bottom,#0f172a08_1px,transparent_1px)] bg-[size:5rem_5rem] [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      {/* Atmospheric Radial Gradients */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1300px] h-[600px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(99,102,241,0.14),transparent_70%)] pointer-events-none" />
+      {/* Radial Atmospheric Color Blooms */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1300px] h-[600px] bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(99,102,241,0.12),transparent_70%)] pointer-events-none" />
       <div className="absolute top-[28%] right-[-5%] w-[550px] h-[550px] bg-cyan-400/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute top-[60%] left-[-5%] w-[550px] h-[550px] bg-emerald-400/10 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* ── 1. FLOATING GLASS NAVBAR (Single Line Desktop, Max Height 64px, Awwwards Blur Card) ── */}
+      {/* ── 1. FLOATING LIGHT GLASS NAVBAR ── */}
       <div className="sticky top-4 z-50 max-w-7xl mx-auto px-4">
-        <header className="w-full h-16 px-6 rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-2xl shadow-xl shadow-slate-900/5 flex items-center justify-between transition-all">
+        <header className="w-full h-16 px-6 rounded-2xl border border-slate-200/90 bg-white/85 backdrop-blur-2xl shadow-xl shadow-slate-900/5 flex items-center justify-between transition-all">
+          
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-cyan-600 shadow-md shadow-indigo-500/25 text-white">
-              <Activity className="w-5 h-5" />
+              <Activity className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div className="flex items-center gap-2.5">
               <span className="text-lg font-black tracking-wider text-slate-950 font-mono">RAILMIND</span>
@@ -184,7 +185,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-8 text-xs font-bold text-slate-600">
+          <nav className="hidden lg:flex items-center gap-8 text-xs font-bold text-slate-600 font-mono">
             <a href="#digital-twin" className="hover:text-indigo-600 transition-colors">Digital Twin Console</a>
             <a href="#features" className="hover:text-indigo-600 transition-colors">Capabilities</a>
             <a href="#benchmarks" className="hover:text-indigo-600 transition-colors">CP-SAT Benchmarks</a>
@@ -194,21 +195,28 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/national"
-              className="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl text-emerald-700 hover:text-white hover:bg-emerald-600 border border-emerald-200/80 transition-all shadow-sm shadow-emerald-500/10"
+              className="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl text-emerald-700 hover:text-white hover:bg-emerald-600 border border-emerald-200/90 transition-all shadow-sm"
             >
               <Globe className="w-3.5 h-3.5" />
-              National Grid (Level 5)
+              National Grid
             </Link>
             <Link
               href="/simulator"
-              className="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-slate-100 border border-slate-200/80 transition-all"
+              className="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-slate-100 border border-slate-200/90 transition-all"
             >
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              Disruption Simulator
+              Simulator
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-all"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
+              Login
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-slate-950 hover:bg-indigo-600 text-white shadow-md shadow-slate-950/20 hover:shadow-indigo-600/30 active:scale-[0.97] transition-all"
+              className="inline-flex items-center gap-2 text-xs font-black px-4 py-2 rounded-xl bg-slate-950 hover:bg-indigo-600 text-white shadow-lg shadow-slate-950/15 hover:shadow-indigo-600/25 active:scale-[0.97] transition-all"
             >
               <LayoutDashboard className="w-4 h-4" />
               Launch Control Room
@@ -218,8 +226,8 @@ export default function LandingPage() {
         </header>
       </div>
 
-      {/* ── 2. HERO SECTION (Awwwards Kinetic Stack Discipline: Max 4 text elements, pt-12 md:pt-14, fits fold) ── */}
-      <section className="max-w-7xl mx-auto px-6 pt-12 md:pt-14 pb-10 relative z-10">
+      {/* ── 2. HERO SECTION (Awwwards Kinetic Stack Discipline: Max 4 text elements) ── */}
+      <section className="max-w-7xl mx-auto px-6 pt-14 md:pt-16 pb-12 relative z-10">
         <div className="text-center max-w-5xl mx-auto flex flex-col items-center">
           
           {/* Stack Item 1: Institutional Authority Badge */}
@@ -227,10 +235,10 @@ export default function LandingPage() {
             initial={shouldReduceMotion ? {} : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-indigo-700 text-xs font-bold shadow-sm mb-6"
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-indigo-700 text-xs font-mono font-bold shadow-sm mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-            <span>MINISTRY OF RAILWAYS · GZB-CNB 90KM CORRIDOR AI CONTROL</span>
+            <span>MINISTRY OF RAILWAYS · GZB-CNB 90KM CORRIDOR AI DISPATCH</span>
           </motion.div>
 
           {/* Stack Item 2: Headline (Awwwards Scale, Max 2 lines desktop) */}
@@ -238,7 +246,7 @@ export default function LandingPage() {
             initial={shouldReduceMotion ? {} : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-6xl lg:text-[5.25rem] font-black text-slate-950 tracking-[-0.03em] leading-[0.98] mb-6"
+            className="text-4xl sm:text-6xl lg:text-[5.25rem] font-black text-slate-950 tracking-[-0.03em] leading-[0.98] mb-6 font-sans"
           >
             AI-Native Train Traffic Control & <br className="hidden sm:inline" />
             <span className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-600 bg-clip-text text-transparent">
@@ -253,7 +261,7 @@ export default function LandingPage() {
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="text-base sm:text-xl text-slate-600 max-w-2xl leading-relaxed mb-8 font-normal"
           >
-            Maximizing section capacity using Deep Reinforcement Learning (PPO) paired with Google OR-Tools CP-SAT solving section bottlenecks under 10ms.
+            Maximizing section capacity with Deep Reinforcement Learning (PPO) paired with Google OR-Tools CP-SAT solving section bottlenecks under 10ms.
           </motion.p>
 
           {/* Stack Item 4: CTAs (Primary + Secondary, Single Line Desktop) */}
@@ -265,28 +273,28 @@ export default function LandingPage() {
           >
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-slate-950 hover:bg-indigo-600 text-white font-extrabold text-sm shadow-xl shadow-slate-950/20 hover:shadow-indigo-600/30 hover:scale-[1.02] active:scale-[0.97] transition-all"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-slate-950 hover:bg-indigo-600 text-white font-black text-sm shadow-xl shadow-slate-950/20 hover:shadow-indigo-600/30 hover:scale-[1.02] active:scale-[0.97] transition-all"
             >
               <LayoutDashboard className="w-4 h-4" />
               Launch Control Room
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              href="/simulator"
-              className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm border border-slate-300/90 shadow-sm hover:border-slate-400 hover:scale-[1.02] active:scale-[0.97] transition-all"
+            <a
+              href="#digital-twin"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-extrabold text-sm border border-slate-300 shadow-sm hover:scale-[1.02] active:scale-[0.97] transition-all"
             >
-              <Zap className="w-4 h-4 text-amber-500" />
-              Try Disruption Simulator
-            </Link>
+              <Activity className="w-4 h-4 text-indigo-600" />
+              Explore Digital Twin
+            </a>
           </motion.div>
         </div>
       </section>
 
-      {/* ── 3. AWWWARDS KINETIC MARQUEE STRIP (Max 1 Marquee per page) ── */}
-      <section className="border-y border-slate-200/80 bg-white py-4 overflow-hidden relative z-10 shadow-xs">
-        <div className="flex whitespace-nowrap animate-pulse-subtle">
-          <div className="flex items-center gap-8 text-xs font-mono font-bold tracking-widest text-slate-500 uppercase px-4">
-            {MARQUEE_ITEMS.concat(MARQUEE_ITEMS).map((item, idx) => (
+      {/* ── 3. CONTINUOUS KINETIC MARQUEE STRIP (Infinite Loop) ── */}
+      <section className="border-y border-slate-200/80 bg-white/90 py-3.5 overflow-hidden relative z-10 backdrop-blur-md shadow-xs">
+        <div className="animate-marquee flex items-center">
+          <div className="flex items-center gap-8 text-xs font-mono font-bold tracking-widest text-slate-500 uppercase px-4 whitespace-nowrap">
+            {MARQUEE_ITEMS.concat(MARQUEE_ITEMS).concat(MARQUEE_ITEMS).map((item, idx) => (
               <span key={idx} className="flex items-center gap-8">
                 <span className="hover:text-indigo-600 transition-colors">{item}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -296,46 +304,48 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 4. AUTHORITY & PROOF METRICS STRIP (Directly under Marquee) ── */}
-      <section className="bg-slate-900 text-white py-8 relative z-10 shadow-lg">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="flex flex-col items-center justify-center p-2">
-              <div className="text-3xl lg:text-4xl font-black text-indigo-400 font-mono flex items-center justify-center gap-1">
-                <Counter target="9.4" suffix="ms" />
-              </div>
-              <span className="text-xs text-slate-400 font-medium mt-1">Inference Latency (vs 8.4s CP-SAT)</span>
+      {/* ── 4. AUTHORITY & PERFORMANCE METRICS MATRIX ── */}
+      <section className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6 text-center">
+          
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-indigo-300 transition-all shadow-xl shadow-slate-900/5 flex flex-col items-center justify-center">
+            <div className="text-3xl lg:text-4xl font-black text-indigo-600 font-mono flex items-center justify-center gap-1">
+              <Counter target="9.4" suffix="ms" />
             </div>
-            <div className="flex flex-col items-center justify-center p-2 border-l border-slate-800">
-              <div className="text-3xl lg:text-4xl font-black text-emerald-400 font-mono flex items-center justify-center gap-1">
-                <Counter target="69.2" suffix="%" />
-              </div>
-              <span className="text-xs text-slate-400 font-medium mt-1">Section Throughput Gain</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2 border-l border-slate-800">
-              <div className="text-3xl lg:text-4xl font-black text-purple-400 font-mono flex items-center justify-center gap-1">
-                <Counter target="82.4" suffix="%" />
-              </div>
-              <span className="text-xs text-slate-400 font-medium mt-1">Priority Delay Reduction</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2 border-l border-slate-800">
-              <div className="text-3xl lg:text-4xl font-black text-cyan-400 font-mono flex items-center justify-center gap-1">
-                <Counter target="2.5" suffix=" km" />
-              </div>
-              <span className="text-xs text-slate-400 font-medium mt-1">Strict Spatial Headway Safety</span>
-            </div>
+            <span className="text-xs text-slate-500 font-mono font-medium mt-2">Inference Latency (vs 8.4s CP-SAT)</span>
           </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-300 transition-all shadow-xl shadow-slate-900/5 flex flex-col items-center justify-center">
+            <div className="text-3xl lg:text-4xl font-black text-emerald-600 font-mono flex items-center justify-center gap-1">
+              <Counter target="69.2" suffix="%" />
+            </div>
+            <span className="text-xs text-slate-500 font-mono font-medium mt-2">Section Throughput Gain</span>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-purple-300 transition-all shadow-xl shadow-slate-900/5 flex flex-col items-center justify-center">
+            <div className="text-3xl lg:text-4xl font-black text-purple-600 font-mono flex items-center justify-center gap-1">
+              <Counter target="82.4" suffix="%" />
+            </div>
+            <span className="text-xs text-slate-500 font-mono font-medium mt-2">Priority Delay Reduction</span>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-sky-300 transition-all shadow-xl shadow-slate-900/5 flex flex-col items-center justify-center">
+            <div className="text-3xl lg:text-4xl font-black text-sky-600 font-mono flex items-center justify-center gap-1">
+              <Counter target="2.5" suffix=" km" />
+            </div>
+            <span className="text-xs text-slate-500 font-mono font-medium mt-2">Strict Spatial Headway Safety</span>
+          </div>
+
         </div>
       </section>
 
-      {/* ── 5. SIGNATURE INTERACTIVE TELEMETRY DIGITAL TWIN & DISRUPTION CONSOLE ── */}
-      <section id="digital-twin" className="max-w-7xl mx-auto px-6 py-16 relative z-10">
+      {/* ── 5. SIGNATURE INTERACTIVE 3D DIGITAL TWIN & DISRUPTION CONSOLE ── */}
+      <section id="digital-twin" className="max-w-7xl mx-auto px-6 py-10 relative z-10">
         <div className="bg-white rounded-3xl p-6 lg:p-8 border border-slate-200/90 shadow-2xl shadow-slate-900/5 relative overflow-hidden">
           
-          {/* Header & macOS Window Bar Styling */}
+          {/* Header & Status Bar */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
             <div className="flex items-center gap-4">
-              {/* Window Dots */}
               <div className="hidden sm:flex items-center gap-1.5 pr-2 border-r border-slate-200">
                 <span className="w-3 h-3 rounded-full bg-rose-400" />
                 <span className="w-3 h-3 rounded-full bg-amber-400" />
@@ -344,15 +354,15 @@ export default function LandingPage() {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                  <span className="text-xs font-mono font-bold tracking-wider text-emerald-700 uppercase">Live Section Digital Twin</span>
+                  <span className="text-xs font-mono font-bold tracking-wider text-emerald-700 uppercase">Live Section Digital Twin (Daylight)</span>
                 </div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 tracking-tight">
+                <h2 className="text-2xl lg:text-3xl font-black text-slate-950 tracking-tight">
                   Ghaziabad – Kanpur 90km Corridor Twin
                 </h2>
               </div>
             </div>
 
-            {/* Scenario Buttons */}
+            {/* Scenario Toggles */}
             <div className="flex flex-wrap items-center gap-2">
               {SCENARIOS.map((s) => {
                 const Icon = s.icon;
@@ -361,7 +371,7 @@ export default function LandingPage() {
                   <button
                     key={s.id}
                     onClick={() => handleScenarioChange(s)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all border ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold transition-all border ${
                       isActive
                         ? 'bg-slate-950 text-white border-slate-950 shadow-md shadow-slate-950/20 scale-[1.02]'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:text-slate-950 hover:bg-slate-100'
@@ -380,13 +390,13 @@ export default function LandingPage() {
             
             {/* Left: 3D Corridor Canvas Container */}
             <div className="lg:col-span-7 flex flex-col gap-4">
-              <div className="w-full h-[360px] rounded-2xl overflow-hidden border border-slate-200 relative bg-slate-950 shadow-inner">
+              <div className="w-full h-[400px] rounded-2xl overflow-hidden border border-slate-200 relative bg-[#e0f2fe] shadow-inner">
                 <Railway3DScene />
-                <div className="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-lg border border-slate-700 text-[10px] font-mono text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>60.0 FPS · WEBSOCKET SYNCED</span>
+                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-lg border border-slate-200 text-[10px] font-mono text-emerald-700 flex items-center gap-1.5 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>WEBSOCKET SYNCED · 90KM CORRIDOR</span>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700 text-[11px] font-mono text-slate-200 flex items-center gap-2">
+                <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-800 flex items-center gap-2 shadow-sm">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedScenarioObj.color }} />
                   <span>Scenario: {selectedScenarioObj.label}</span>
                 </div>
@@ -397,8 +407,8 @@ export default function LandingPage() {
                 <Terminal className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">XAI AGENT REASONING LOG</span>
-                    <span className="text-[10px] text-slate-500">Confidence: 99.4%</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">XAI REASONING LOG</span>
+                    <span className="text-[10px] text-slate-500 font-mono">Confidence: 99.4%</span>
                   </div>
                   <p className="text-slate-800 leading-normal font-sans font-semibold">{activeLog}</p>
                 </div>
@@ -408,7 +418,7 @@ export default function LandingPage() {
             {/* Right: Live Train Corridor State Table */}
             <div className="lg:col-span-5 flex flex-col gap-3">
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-500 px-1">
-                <span>ACTIVE TRAINS (5 FLEET)</span>
+                <span>ACTIVE FLEET (5 CORRIDOR TRAINS)</span>
                 <span>SECTION KM 0 → 90</span>
               </div>
 
@@ -444,7 +454,7 @@ export default function LandingPage() {
                         {t.status} ({t.signal})
                       </span>
                       <span className="text-[10px] font-mono text-slate-500">
-                        {t.delay_min > 0 ? `+${t.delay_min}m delay` : 'On Time'}
+                        {t.delay_min > 0 ? `+${t.delay_min}m delay` : 'On Schedule'}
                       </span>
                     </div>
                   </div>
@@ -456,21 +466,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 6. BENTO FEATURE GRID (Awwwards 5-Cell Layout, Diverse Materiality) ── */}
+      {/* ── 6. BENTO FEATURE GRID (Light Material Diversity) ── */}
       <section id="features" className="max-w-7xl mx-auto px-6 py-16 relative z-10">
         <div className="mb-12 text-center max-w-2xl mx-auto">
           <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mb-3">
-            Engineered for High-Density Corridors
+            Engineered for Ultra-High-Density Rail
           </h2>
           <p className="text-sm text-slate-600">
-            Replacing rigid static timetables with dynamic real-time reinforcement learning and exact mathematical bounds.
+            Replacing rigid manual timetables with real-time reinforcement learning and exact mathematical bounds.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           {/* Bento Cell 1 (Span 2): Deep RL Agent (PPO) */}
-          <div className="md:col-span-2 bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 relative overflow-hidden flex flex-col justify-between min-h-[300px]">
+          <div className="md:col-span-2 bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 relative overflow-hidden flex flex-col justify-between min-h-[320px]">
             <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50/80 rounded-full blur-3xl pointer-events-none" />
             <div>
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center mb-6 text-indigo-600">
@@ -478,17 +488,17 @@ export default function LandingPage() {
               </div>
               <h3 className="text-2xl font-bold text-slate-950 mb-3">Deep RL Agent (PyTorch PPO)</h3>
               <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
-                Custom PPO Actor-Critic neural network trained across 2M+ section steps. Automatically computes precedence schedules so high-priority Vande Bharat and Rajdhani express trains maintain green signals without halting freight operations unnecessarily.
+                Custom PPO Actor-Critic neural network trained across 2M+ corridor steps. Automatically computes precedence schedules so high-priority Vande Bharat and Rajdhani express trains maintain continuous green wave corridors without halting freight operations unnecessarily.
               </p>
             </div>
             <div className="mt-8 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-5 text-xs font-mono text-slate-600">
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Continuous Action Space</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Reward Headway Shaping</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Dynamic Reward Headway Shaping</span>
             </div>
           </div>
 
           {/* Bento Cell 2: OR-Tools CP-SAT Baseline */}
-          <div className="bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[300px]">
+          <div className="bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[320px]">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center mb-6 text-cyan-600">
                 <GitBranch className="w-6 h-6" />
@@ -499,12 +509,12 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="mt-8 pt-4 border-t border-slate-100 font-mono text-xs text-cyan-700 font-bold">
-              Exact Timetable Verification
+              Exact Mathematical Verification
             </div>
           </div>
 
           {/* Bento Cell 3: Sub-10ms Disruption Recovery */}
-          <div className="bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[300px]">
+          <div className="bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[320px]">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mb-6 text-amber-600">
                 <Zap className="w-6 h-6" />
@@ -515,12 +525,12 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="mt-8 pt-4 border-t border-slate-100 font-mono text-xs text-amber-700 font-bold">
-              Sub-10ms Latency
+              Sub-10ms Real-Time Reroute
             </div>
           </div>
 
           {/* Bento Cell 4 (Span 2): Explainable AI & Hard Headway Safety */}
-          <div className="md:col-span-2 bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[300px]">
+          <div className="md:col-span-2 bg-white p-7 lg:p-9 rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 flex flex-col justify-between min-h-[320px]">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center mb-6 text-purple-600">
                 <Shield className="w-6 h-6" />
@@ -532,7 +542,7 @@ export default function LandingPage() {
             </div>
             <div className="mt-8 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-5 text-xs font-mono text-slate-600">
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-purple-600" /> 2.5km Headway Masking</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-purple-600" /> Controller Advisory Logs</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-purple-600" /> Voice Advisory Ticker</span>
             </div>
           </div>
 
@@ -625,10 +635,10 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200/80 bg-white py-16 relative z-10">
         <div className="max-w-7xl mx-auto px-6 flex flex-col items-center text-center">
           <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center mb-6 text-indigo-600 shadow-sm">
-            <Activity className="w-7 h-7" />
+            <Activity className="w-7 h-7 stroke-[2.5]" />
           </div>
 
-          <h2 className="text-3xl lg:text-5xl font-black text-slate-950 tracking-tight mb-4 max-w-2xl">
+          <h2 className="text-3xl lg:text-5xl font-black text-slate-950 tracking-tight mb-4 max-w-2xl font-sans">
             Experience Real-Time AI Train Traffic Optimization
           </h2>
           <p className="text-base text-slate-600 max-w-lg mb-8">

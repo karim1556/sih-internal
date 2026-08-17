@@ -24,6 +24,7 @@ from solvers.ortools_baseline import ORToolsRailwaySolver
 from db.database import init_db, seed_initial_fleet, get_all_trains, save_train, update_trains_bulk, add_line_block, get_active_line_blocks, add_audit_log, get_audit_logs
 from models.groq_assistant import groq_agent
 from routers.national import router as national_router
+from routers.auth import router as auth_router
 
 import logging
 import os
@@ -62,9 +63,43 @@ rl_agent = TrainTrafficRLAgent(num_trains=len(TRAIN_FLEET), feature_dim=13)
 or_solver = ORToolsRailwaySolver()
 
 app.include_router(national_router)
+app.include_router(auth_router)
 
 # Sync environment train states with Database
 env.train_states = get_all_trains()
+
+IS_SIMULATION_PLAYING = False
+
+async def simulation_loop():
+    global IS_SIMULATION_PLAYING
+    while True:
+        if IS_SIMULATION_PLAYING:
+            # Step simulation by 1 tick automatically for live animation stream
+            env.step([0] * len(env.train_states))
+            
+            # Check if any WTT train is due to enter
+            wtt_data = get_timetable()["timetable"]
+            current_abs_time = env.current_time_min + 480.0
+            live_names = {t["name"].split(" (")[0] for t in env.train_states}
+            
+            for wtt in wtt_data:
+                # Dispatch if within 2 minutes of scheduled entry and not already dispatched
+                if 0 <= current_abs_time - wtt["scheduled_entry_min"] <= 2.0:
+                    base_name = wtt["name"].split(" (")[0]
+                    if base_name not in live_names:
+                        dispatch_train(DispatchTrainRequest(
+                            name=base_name,
+                            type=wtt["type"],
+                            direction=wtt["direction"],
+                            max_speed=120,
+                            priority_weight=0.5
+                        ))
+                        live_names.add(base_name)
+        await asyncio.sleep(1.0)
+
+@app.on_event("startup")
+async def startup_event():
+    asyncio.create_task(simulation_loop())
 
 # ─── Startup Verification ─────────────────────────────────────────────────────
 _weights_path = Path(__file__).parent / "models" / "weights" / "ppo_railopt_weights.pt"
@@ -526,32 +561,8 @@ def run_what_if(req: WhatIfRequest):
 async def websocket_telemetry(websocket: WebSocket):
     await websocket.accept()
     
-    # Pre-fetch the WTT so we can dispatch trains at the right time
-    wtt_data = get_timetable()["timetable"]
-    
     try:
         while True:
-            # Step simulation by 1 tick automatically for live animation stream
-            env.step([0] * len(env.train_states))
-            
-            # Check if any WTT train is due to enter
-            current_abs_time = env.current_time_min + 480.0
-            live_names = {t["name"].split(" (")[0] for t in env.train_states}
-            
-            for wtt in wtt_data:
-                # Dispatch if within 2 minutes of scheduled entry and not already dispatched
-                if 0 <= current_abs_time - wtt["scheduled_entry_min"] <= 2.0:
-                    base_name = wtt["name"].split(" (")[0]
-                    if base_name not in live_names:
-                        dispatch_train(DispatchTrainRequest(
-                            name=base_name,
-                            type=wtt["type"],
-                            direction=wtt["direction"],
-                            max_speed=120,
-                            priority_weight=0.5
-                        ))
-                        live_names.add(base_name)
-            
             # Fetch RL Inference
             obs = env._get_obs()
             rl_res = rl_agent.predict(obs)
@@ -561,17 +572,32 @@ async def websocket_telemetry(websocket: WebSocket):
                 "current_time_min": env.current_time_min + 480.0,
                 "completed_trains": env.completed_trains,
                 "throughput_per_hr": round((env.completed_trains / max(0.1, env.current_time_min)) * 60.0, 1),
-                "avg_delay_min": round(float(np.mean([t["delay_min"] for t in env.train_states])), 1),
-                "punctuality_pct": round(float(np.mean([100.0 if t["delay_min"] <= 5.0 else max(0.0, 100.0 - t["delay_min"]*3) for t in env.train_states])), 1),
+                "avg_delay_min": round(float(np.mean([t["delay_min"] for t in env.train_states])), 1) if env.train_states else 0.0,
+                "punctuality_pct": round(float(np.mean([100.0 if t["delay_min"] <= 5.0 else max(0.0, 100.0 - t["delay_min"]*3) for t in env.train_states])), 1) if env.train_states else 100.0,
                 "rl_inference_ms": rl_res["inference_ms"],
                 "trains": env.train_states,
-                "disruptions": env.disruptions
+                "disruptions": env.disruptions,
+                "is_playing": IS_SIMULATION_PLAYING
             }
             
             await websocket.send_json(telemetry)
             await asyncio.sleep(1.0)  # Stream every 1 second
     except WebSocketDisconnect:
         pass
+
+@app.post("/api/simulation/play")
+def play_simulation():
+    global IS_SIMULATION_PLAYING
+    IS_SIMULATION_PLAYING = True
+    add_audit_entry("CONTROLLER", "PLAY_SIMULATION", "Live section simulation resumed", "INFO")
+    return {"status": "PLAYING"}
+
+@app.post("/api/simulation/pause")
+def pause_simulation():
+    global IS_SIMULATION_PLAYING
+    IS_SIMULATION_PLAYING = False
+    add_audit_entry("CONTROLLER", "PAUSE_SIMULATION", "Live section simulation paused", "INFO")
+    return {"status": "PAUSED"}
 
 
 @app.post("/compare_scenarios")
